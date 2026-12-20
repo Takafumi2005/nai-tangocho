@@ -181,19 +181,48 @@ const NG = /\b(tits?|boobs?|breasts?|fuck\w*|shit\w*|bitch\w*|dick|cock|pussy|se
 // 8〜14語くらいの文を優先(短すぎず長すぎず)
 const words_ = (t) => t.split(/\s+/).length;
 const byLen = (a, b) => Math.abs(words_(a.en) - 11) - Math.abs(words_(b.en) - 11);
+// 品詞らしい使われ方をしているか(だいたいの目安)
+function posScore(pos, text, v) {
+  const w = v.split(/\s+/)[0].toLowerCase().replace(/(e|y)$/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const t = text.toLowerCase(), form = `${w}[a-z]*`;
+  const has = (re) => new RegExp(re).test(t);
+  if (pos === "動") return has(`\\b(to|will|would|can|could|should|must|may|might|did|didn't|do|does|don't|please)\\s+${form}`) ? 2 : has(`\\b${w}(ed|ing|es|s)\\b`) ? 1 : 0;
+  if (pos === "名") return has(`\\b(a|an|the|this|that|these|those|his|her|my|your|our|their|its)\\s+(\\w+\\s)?${form}`) ? 2 : 0;
+  if (pos === "形") return has(`\\b(is|are|was|were|be|been|very|so|too|quite|really|more|most)\\s+${form}`) ? 2 : has(`\\b(a|an|the)\\s+${form}\\s+\\w+`) ? 1 : 0;
+  if (pos === "副") return has(`\\b${w}[a-z]*ly\\b`) || /ly$/.test(w) ? 1 : 0;
+  return 0;
+}
 async function findExamples(w) {
-  const vs = variants(w.word), per = vs.length > 1 ? 3 : 6;
-  const lists = await Promise.all(vs.map(async v => {
+  const vs = variants(w.word);
+  const posList = [...new Set(w.meanings.map(m => m.pos))];
+  if (!posList.length) posList.push("");
+  // 単語ごとの候補(和訳つき → 英語のみ → 辞書、ほどよい長さ優先)
+  const pools = await Promise.all(vs.map(async v => {
     const [ja, all, dic] = await Promise.all([tatoeba(v, true, 30).catch(() => []), tatoeba(v, false, 30).catch(() => []), dictionary(v)]);
-    const seen = new Set(), out = [];
-    // 和訳つき → 英語のみ → 辞書 の順で、短めの文を優先
-    for (const s of [...ja.sort(byLen), ...all.sort(byLen), ...dic]) {
-      const k = s.en.toLowerCase(); if (seen.has(k) || s.en.length > 160 || NG.test(s.en)) continue; seen.add(k); out.push(s);
-      if (out.length >= per) break;
-    }
-    return out;
+    const seen = new Set();
+    return [...ja.sort(byLen), ...all.sort(byLen), ...dic].filter(s => {
+      const k = s.en.toLowerCase(); if (seen.has(k) || s.en.length > 160 || NG.test(s.en)) return false; seen.add(k); return true;
+    }).map(s => ({ ...s, v }));
   }));
-  return lists.flat();
+  // 品詞ごとに1文。同じ意味の単語が複数あるときは、なるべく別々の単語を使う
+  const used = new Set(), out = [];
+  const n = Math.max(posList.length, vs.length);
+  for (let i = 0; i < n; i++) {
+    const pos = posList[i % posList.length];
+    const order = pools.map((_, j) => (i + j) % pools.length);
+    let best = null;
+    for (const j of order) {
+      for (const s of pools[j]) {
+        if (used.has(s.en)) continue;
+        const sc = posScore(pos, s.en, s.v) * 2 + (s.ja ? 1 : 0);
+        if (!best || sc > best.sc) best = { s, sc };
+        if (sc >= 5) break;
+      }
+      if (best && best.sc >= 3) break;
+    }
+    if (best) { used.add(best.s.en); out.push({ en: best.s.en, ja: best.s.ja, src: best.s.src, pos }); }
+  }
+  return out;
 }
 async function generateFor(w) {
   if (pending.has(w.id)) return;
@@ -282,7 +311,7 @@ function render() {
     const exHtml = pending.has(w.id) ? `<div class="loading">例文を探しています…</div>`
       : exs.length ? exs.map((x, i) => `<div class="ex">
           <button type="button" class="icon" data-act="say" data-key="${esc(w.id)}:${i}" aria-label="再生">${speakerSvg}</button>
-          <div class="en">${hl(x.en, w.word)}</div><div class="ja">${esc(x.ja || "(和訳なし)")}</div></div>`).join("")
+          <div class="en">${hl(x.en, w.word)}</div><div class="ja">${x.pos ? `<span class="pos">${esc(x.pos)}</span> ` : ""}${esc(x.ja || "(和訳なし)")}</div></div>`).join("")
       : `<div class="loading">${esc(w.exError || "例文はまだありません。")}</div>`;
     return `<li class="card" data-id="${esc(w.id)}">
       ${variants(w.word).map((v, j) => `<div class="top"><span class="w">${esc(v)}</span>
