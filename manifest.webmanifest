@@ -1,0 +1,16 @@
+{
+  "name": "ない単語帳",
+  "short_name": "ない単語帳",
+  "description": "単語帳に載っていない英単語を、例文と音声つきで覚える自分用の単語帳",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#dff1f7",
+  "theme_color": "#06222e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

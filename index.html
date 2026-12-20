@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#06222e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ない単語帳">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>ない単語帳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f8);--card:light-dark(#ffffff,#0c3242);
+  --muted:light-dark(#4b6773,#9fbfcb);--line:light-dark(#bcdbe5,#1d4a5c);--accent:#ff2e7e;--accent-ink:#ffffff;
+  --chip:light-dark(#06222e,#dff1f7);--chip-ink:light-dark(#ffffff,#06222e);--soft:light-dark(#eef8fb,#0a2b39)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,-apple-system,"Hiragino Sans",sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(80px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+header{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+h1{font:700 34px/1.05 "Space Grotesk","Noto Sans JP",sans-serif;margin:0}
+h1 small{display:block;font:500 13px/1.4 "Noto Sans JP",sans-serif;color:var(--muted);margin-top:6px}
+.count{font:700 15px "Space Grotesk",sans-serif;color:var(--muted);white-space:nowrap}
+button,input,select{font:inherit;color:inherit}
+input,select{font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:8px 12px;width:100%}
+button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:8px 14px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+button.ghost{background:transparent}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.panel{background:var(--card);border-radius:18px;padding:16px;margin-bottom:18px;box-shadow:0 1px 0 var(--line)}
+.panel h2{font:700 17px/1.3 "Noto Sans JP",sans-serif;margin:0 0 12px}
+label.l{display:block;font-size:13px;color:var(--muted);margin:0 0 4px}
+#word{font:700 22px "Space Grotesk",sans-serif;letter-spacing:.01em}
+.mrow{display:grid;grid-template-columns:84px minmax(0,1fr) 44px;gap:8px;margin-top:8px}
+.mrow button{padding:0;font-size:20px;line-height:1}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions .primary{flex:1}
+.msg{font-size:14px;color:var(--muted);min-height:1.4em;margin-top:8px}
+.msg.err{color:var(--accent)}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:12px}
+.tools select{width:auto}
+.tools .wide{grid-column:1/-1;width:100%}
+ul{list-style:none;margin:0;padding:0}
+.card{background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.top{display:flex;align-items:center;gap:10px}
+.top+.top{margin-top:2px}
+.w{font:700 26px/1.15 "Space Grotesk",sans-serif;flex:1;overflow-wrap:anywhere}
+.icon{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;flex:none}
+.icon svg{width:20px;height:20px}
+.icon.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.means{margin:8px 0 4px;display:grid;gap:4px}
+.means li{display:flex;gap:8px;align-items:baseline}
+.pos{flex:none;font-size:12px;font-weight:700;background:var(--chip);color:var(--chip-ink);border-radius:6px;padding:1px 7px}
+.exs{margin-top:10px;border-top:1.5px solid var(--line);padding-top:8px;display:grid;gap:6px}
+.ex{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 10px;align-items:start;padding:4px 0}
+.ex .icon{grid-row:span 2}
+.en{font-size:16px;line-height:1.45;padding-top:2px}
+.en mark{background:none;color:var(--accent);font-weight:700}
+.ja{font-size:14px;color:var(--muted)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.foot .small{font-size:13px;color:var(--muted)}
+.foot button{font-size:14px;min-height:40px;padding:6px 12px}
+.del.confirm{background:var(--accent);border-color:var(--accent);color:#fff}
+.loading{font-size:14px;color:var(--muted);padding:6px 0}
+.empty{text-align:center;color:var(--muted);padding:28px 12px;border:1.5px dashed var(--line);border-radius:18px}
+.note a{color:inherit}
+.note{font-size:12px;color:var(--muted);margin-top:24px;line-height:1.6}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>ない単語帳<small>単語帳に載っていない単語を、例文と音声つきで</small></h1>
+    <span class="count" id="count"></span>
+  </header>
+
+  <form class="panel" id="addForm" autocomplete="off">
+    <h2>単語を登録</h2>
+    <label class="l" for="word">英単語・熟語(同じ意味の単語は / で区切って一緒に登録できます)</label>
+    <input id="word" type="text" placeholder="例: reimburse  /  huge / enormous" autocapitalize="none" spellcheck="false" required>
+    <div id="meanings"></div>
+    <div class="actions">
+      <button type="button" class="ghost" id="addMeaning">+ 意味を追加</button>
+      <button type="submit" class="primary" id="save">登録する</button>
+    </div>
+    <div class="msg" id="formMsg" role="status" aria-live="polite"></div>
+  </form>
+
+  <div class="tools">
+    <input id="search" type="search" placeholder="登録した単語を検索" aria-label="登録した単語を検索">
+    <select id="rate" aria-label="読み上げの速さ">
+      <option value="0.7">ゆっくり</option>
+      <option value="0.85">やや遅く</option>
+      <option value="1" selected>ふつう</option>
+      <option value="1.15">やや速く</option>
+    </select>
+    <select id="voice" class="wide" aria-label="読み上げの声"><option value="google">声: Google翻訳の英語音声</option></select>
+  </div>
+
+  <div class="loading" id="loading">読み込み中…</div>
+  <ul id="list"></ul>
+
+  <p class="note" id="note">例文: <a href="https://tatoeba.org/ja" target="_blank" rel="noopener">Tatoeba</a>(CC BY 2.0 FR)と <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a>(CC BY-SA)。音声は Google翻訳の英語音声で、使えない時は端末の英語音声に切り替わります。単語はこの端末のブラウザに保存されます。</p>
+</main>
+
+<script>
+{
+const POS = ["名", "動", "形", "副", "前"];
+const $ = (id) => document.getElementById(id);
+const variants = (w) => String(w || "").split("/").map(x => x.trim()).filter(Boolean);
+const normWord = (w) => variants(w.replace(/\s+/g, " ")).join(" / ");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const speakerSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const stopSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+
+let words = [];          // {id, word, meanings:[{pos,text}], examples:[{en,ja,src}], createdAt, exError}
+const pending = new Set();
+const confirmDel = new Set();
+
+// ---------- 意味の入力欄 ----------
+function meaningRow(pos = "名", text = "") {
+  const row = document.createElement("div");
+  row.className = "mrow";
+  row.innerHTML = `<select aria-label="品詞">${POS.map(p => `<option${p === pos ? " selected" : ""}>${p}</option>`).join("")}</select>
+    <input type="text" placeholder="意味(例: 払い戻す)" aria-label="意味" value="${esc(text)}">
+    <button type="button" class="ghost" aria-label="この意味を削除">×</button>`;
+  row.querySelector("button").addEventListener("click", () => {
+    if ($("meanings").children.length > 1) row.remove(); else row.querySelector("input").value = "";
+  });
+  $("meanings").append(row);
+  return row;
+}
+function resetForm() { $("word").value = ""; $("meanings").textContent = ""; meaningRow(); }
+$("addMeaning").addEventListener("click", () => {
+  const last = $("meanings").lastElementChild;
+  meaningRow(last ? last.querySelector("select").value : "名").querySelector("input").focus();
+});
+resetForm();
+
+// ---------- 保存(この端末) ----------
+const KEY = "nai-tangocho-words-v1";
+const store = {
+  load() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } },
+  save() { try { localStorage.setItem(KEY, JSON.stringify(words)); return true; } catch { return false; } },
+  put(w) { words = words.filter(x => x.id !== w.id); words.push(w); if (!this.save()) throw new Error("save"); render(); },
+  remove(id) { words = words.filter(x => x.id !== id); this.save(); render(); },
+};
+// 消えにくくする(対応ブラウザのみ)
+navigator.storage?.persist?.().catch(() => {});
+
+// ---------- 例文(Tatoeba + 辞書) ----------
+async function tatoeba(word, withJa, limit) {
+  const p = new URLSearchParams({ lang: "eng", q: word, sort: "random", limit: String(limit) });
+  if (withJa) { p.set("trans:lang", "jpn"); p.set("showtrans", "matching"); }
+  const r = await fetch("https://api.tatoeba.org/unstable/sentences?" + p);
+  if (!r.ok) throw new Error("tatoeba " + r.status);
+  const j = await r.json();
+  return (j.data || []).map(s => ({ en: s.text, ja: (s.translations || []).find(t => t.lang === "jpn")?.text || "", src: "Tatoeba #" + s.id }));
+}
+async function dictionary(word) {
+  try {
+    const r = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word));
+    if (!r.ok) return [];
+    const out = [];
+    for (const e of await r.json()) for (const m of e.meanings || []) for (const d of m.definitions || [])
+      if (d.example) out.push({ en: d.example, ja: "", src: "Wiktionary" });
+    return out;
+  } catch { return []; }
+}
+async function findExamples(w) {
+  const vs = variants(w.word), per = vs.length > 1 ? 3 : 6;
+  const lists = await Promise.all(vs.map(async v => {
+    const [ja, all, dic] = await Promise.all([tatoeba(v, true, 10).catch(() => []), tatoeba(v, false, 10).catch(() => []), dictionary(v)]);
+    const seen = new Set(), out = [];
+    // 和訳つき → 英語のみ → 辞書 の順で、短めの文を優先
+    for (const s of [...ja.sort((a, b) => a.en.length - b.en.length), ...all, ...dic]) {
+      const k = s.en.toLowerCase(); if (seen.has(k) || s.en.length > 160) continue; seen.add(k); out.push(s);
+      if (out.length >= per) break;
+    }
+    return out;
+  }));
+  return lists.flat();
+}
+async function generateFor(w) {
+  if (pending.has(w.id)) return;
+  pending.add(w.id); render();
+  try {
+    const ex = await findExamples(w);
+    const cur = words.find(x => x.id === w.id); if (!cur) return;
+    store.put({ ...cur, examples: ex, exError: ex.length ? "" : "例文が見つかりませんでした。綴りを確認するか、あとで「例文を探し直す」を押してください。" });
+  } catch {
+    const cur = words.find(x => x.id === w.id);
+    if (cur) store.put({ ...cur, exError: "例文を取得できませんでした。電波の良い所で「例文を探し直す」を押してください。" });
+  } finally { pending.delete(w.id); render(); }
+}
+
+// ---------- 音声 ----------
+const synth = window.speechSynthesis;
+const audio = new Audio();
+let playingBtn = null, playToken = 0;
+try { $("rate").value = localStorage.getItem("nai-tangocho-rate") || "1"; } catch {}
+$("rate").addEventListener("change", () => { try { localStorage.setItem("nai-tangocho-rate", $("rate").value); } catch {} });
+const enVoices = () => (synth?.getVoices() || []).filter(v => /^en([-_]|$)/i.test(v.lang));
+const GOOD = /google|natural|online|neural|premium|enhanced|siri/i;
+function fillVoices() {
+  const sel = $("voice");
+  let cur = sel.value;
+  if (!cur || cur === "google") { try { cur = localStorage.getItem("nai-tangocho-voice") || "google"; } catch { cur = "google"; } }
+  const opts = [["google", "声: Google翻訳の英語音声"]];
+  for (const v of enVoices().sort((a, b) => GOOD.test(b.name) - GOOD.test(a.name) || a.lang.localeCompare(b.lang)))
+    opts.push(["sys:" + v.name, `声: ${v.name} (${v.lang})`]);
+  sel.innerHTML = opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("");
+  sel.value = opts.some(o => o[0] === cur) ? cur : "google";
+}
+if (synth) { synth.getVoices(); synth.addEventListener?.("voiceschanged", fillVoices); }
+$("voice").addEventListener("change", () => { try { localStorage.setItem("nai-tangocho-voice", $("voice").value); } catch {} });
+function systemVoice() {
+  const pick = $("voice").value, vs = enVoices();
+  return vs.find(v => "sys:" + v.name === pick)
+    || vs.find(v => /google/i.test(v.name) && /us/i.test(v.lang)) || vs.find(v => GOOD.test(v.name) && /en[-_]us/i.test(v.lang))
+    || vs.find(v => /en[-_]us/i.test(v.lang)) || vs[0] || null;
+}
+function setBtn(btn, on) { if (!btn) return; btn.classList.toggle("on", on); btn.innerHTML = on ? stopSvg : speakerSvg; btn.setAttribute("aria-label", on ? "停止" : "再生"); }
+function stopAll() { playToken++; synth?.cancel(); audio.pause(); setBtn(playingBtn, false); playingBtn = null; }
+function speak(text, btn) {
+  const same = playingBtn === btn;
+  stopAll();
+  if (same || !text) return;
+  const token = playToken;
+  playingBtn = btn; setBtn(btn, true);
+  const done = () => { if (token === playToken && playingBtn === btn) { setBtn(btn, false); playingBtn = null; } };
+  const rate = parseFloat($("rate").value) || 1;
+  const viaSystem = () => {
+    if (token !== playToken) return;
+    const v = systemVoice();
+    if (!v) { alertMsg("この端末には英語の音声がありません。", true); return done(); }
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = v; u.lang = v.lang; u.rate = rate; u.onend = u.onerror = done;
+    synth.speak(u);
+  };
+  if ($("voice").value !== "google") return viaSystem();
+  audio.src = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&ttsspeed=" + (rate < 0.9 ? "0.4" : "1") + "&q=" + encodeURIComponent(text.slice(0, 200));
+  audio.playbackRate = rate < 0.9 ? 1 : rate;
+  audio.onended = done;
+  audio.onerror = viaSystem; // Google の音声が使えない時は端末の英語音声
+  audio.play().catch(viaSystem);
+}
+
+// ---------- 表示 ----------
+function hl(text, word) {
+  const bases = variants(word).map(v => v.split(/\s+/)[0].replace(/(e|y)$/i, "")).filter(b => b.length >= 2);
+  if (!bases.length) return esc(text);
+  const re = new RegExp("\\b((?:" + bases.map(b => b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")[a-z]*)", "gi");
+  return esc(text).replace(re, "<mark>$1</mark>");
+}
+function render() {
+  const q = $("search").value.trim().toLowerCase();
+  const sorted = [...words].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const shown = q ? sorted.filter(w => w.word.toLowerCase().includes(q) || w.meanings.some(m => m.text.includes(q))) : sorted;
+  $("count").textContent = words.length ? `${words.length} 語` : "";
+  if (!shown.length) {
+    $("list").innerHTML = `<li class="empty">${words.length ? "見つかりませんでした" : "まだ単語がありません。上のフォームから登録してください。"}</li>`;
+    return;
+  }
+  const playingKey = playingBtn?.dataset.key;
+  $("list").innerHTML = shown.map(w => {
+    const exs = w.examples || [];
+    const exHtml = pending.has(w.id) ? `<div class="loading">例文を探しています…</div>`
+      : exs.length ? exs.map((x, i) => `<div class="ex">
+          <button type="button" class="icon" data-act="say" data-key="${esc(w.id)}:${i}" aria-label="再生">${speakerSvg}</button>
+          <div class="en">${hl(x.en, w.word)}</div><div class="ja">${esc(x.ja || "(和訳なし)")}</div></div>`).join("")
+      : `<div class="loading">${esc(w.exError || "例文はまだありません。")}</div>`;
+    return `<li class="card" data-id="${esc(w.id)}">
+      ${variants(w.word).map((v, j) => `<div class="top"><span class="w">${esc(v)}</span>
+        <button type="button" class="icon" data-act="say" data-key="${esc(w.id)}:w${j}" aria-label="${esc(v)} を再生">${speakerSvg}</button></div>`).join("")}
+      <ul class="means">${w.meanings.map(m => `<li><span class="pos">${esc(m.pos)}</span><span>${esc(m.text)}</span></li>`).join("")}</ul>
+      <div class="exs">${exHtml}</div>
+      <div class="foot">
+        <button type="button" class="ghost" data-act="regen"${pending.has(w.id) ? " disabled" : ""}>例文を探し直す</button>
+        <button type="button" class="ghost del${confirmDel.has(w.id) ? " confirm" : ""}" data-act="del">${confirmDel.has(w.id) ? "本当に削除する" : "削除"}</button>
+      </div></li>`;
+  }).join("");
+  if (playingKey) { const b = $("list").querySelector(`[data-key="${CSS.escape(playingKey)}"]`); if (b) { playingBtn = b; setBtn(b, true); } else playingBtn = null; }
+}
+
+$("list").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-act]"); if (!btn) return;
+  const id = btn.closest(".card")?.dataset.id; const w = words.find(x => x.id === id); if (!w) return;
+  const act = btn.dataset.act;
+  if (act === "say") {
+    const k = btn.dataset.key.split(":").pop();
+    speak(k[0] === "w" ? variants(w.word)[+k.slice(1)] || "" : (w.examples || [])[+k]?.en || "", btn);
+  } else if (act === "regen") {
+    generateFor(w);
+  } else if (act === "del") {
+    if (!confirmDel.has(id)) { confirmDel.clear(); confirmDel.add(id); render(); return; }
+    confirmDel.delete(id); stopAll(); store.remove(id);
+  }
+});
+document.addEventListener("click", (e) => {
+  if (confirmDel.size && !e.target.closest(".del")) { confirmDel.clear(); render(); }
+});
+$("search").addEventListener("input", render);
+
+function alertMsg(t, err) { $("formMsg").textContent = t; $("formMsg").classList.toggle("err", !!err); }
+
+$("addForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const word = normWord($("word").value);
+  const meanings = [...$("meanings").children].map(r => ({ pos: r.querySelector("select").value, text: r.querySelector("input").value.trim() })).filter(m => m.text);
+  if (!word) return alertMsg("英単語を入力してください。", true);
+  if (!meanings.length) return alertMsg("意味を1つ以上入力してください。", true);
+  const dup = words.find(w => normWord(w.word).toLowerCase() === word.toLowerCase());
+  const w = dup ? { ...dup, meanings: [...dup.meanings, ...meanings.filter(m => !dup.meanings.some(d => d.pos === m.pos && d.text === m.text))] }
+    : { id: "w" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), word, meanings, examples: [], createdAt: Date.now(), exError: "" };
+  try { store.put(w); } catch { return alertMsg("保存できませんでした。端末の空き容量を確認してください。", true); }
+  alertMsg(dup ? `「${word}」に意味を追加しました。` : `「${word}」を登録しました。`);
+  resetForm(); $("search").value = ""; render();
+  if (!dup || !(dup.examples || []).length) generateFor(w);
+});
+
+// ---------- 起動 ----------
+words = store.load();
+fillVoices();
+render();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
