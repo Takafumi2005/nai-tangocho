@@ -1,5 +1,5 @@
 // オフラインでも開けるように、アプリ本体だけをキャッシュする
-const CACHE = "nai-tangocho-v1";
+const CACHE = "nai-tangocho-v3";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -12,7 +12,7 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || url.origin !== location.origin) return; // 例文や音声は通常どおりネットから
   // 新しい版を優先し、オフラインの時はキャッシュを使う
   e.respondWith(
-    fetch(e.request).then((res) => {
+    fetch(e.request, { cache: "no-cache" }).then((res) => {  // 毎回サーバーに新しい版がないか確認
       const copy = res.clone();
       caches.open(CACHE).then((c) => c.put(e.request, copy));
       return res;

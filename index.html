@@ -109,7 +109,7 @@ ul{list-style:none;margin:0;padding:0}
   <div class="loading" id="loading">読み込み中…</div>
   <ul id="list"></ul>
 
-  <p class="note" id="note">例文: <a href="https://tatoeba.org/ja" target="_blank" rel="noopener">Tatoeba</a>(CC BY 2.0 FR)と <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a>(CC BY-SA)。音声は Google翻訳の英語音声で、使えない時は端末の英語音声に切り替わります。単語はこの端末のブラウザに保存されます。</p>
+  <p class="note" id="note">例文: <a href="https://tatoeba.org/ja" target="_blank" rel="noopener">Tatoeba</a>(CC BY 2.0 FR)と <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a>(CC BY-SA)。音声は Google翻訳の英語音声で、使えない時は端末の英語音声に切り替わります。単語はこの端末のブラウザに保存されます。<br>アプリの版: 2026-12-20 c(品詞ごとに例文1つ)</p>
 </main>
 
 <script>
@@ -366,7 +366,12 @@ $("addForm").addEventListener("submit", (e) => {
 words = store.load();
 fillVoices();
 render();
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {});
+  // 新しい版が届いたら1回だけ自動で読み込み直す
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!reloaded && navigator.serviceWorker.controller) { reloaded = true; location.reload(); } });
+}
 }
 </script>
 </body>
