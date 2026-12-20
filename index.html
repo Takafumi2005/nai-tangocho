@@ -176,14 +176,19 @@ async function dictionary(word) {
     return out;
   } catch { return []; }
 }
+// 学習に向かない文を除く
+const NG = /\b(tits?|boobs?|breasts?|fuck\w*|shit\w*|bitch\w*|dick|cock|pussy|sex\w*|porn\w*|nude|naked|penis|vagina|rape\w*|ass(hole)?|damn|bastard|whore|slut|kill (him|her|you)|suicide|drugs?)\b/i;
+// 8〜14語くらいの文を優先(短すぎず長すぎず)
+const words_ = (t) => t.split(/\s+/).length;
+const byLen = (a, b) => Math.abs(words_(a.en) - 11) - Math.abs(words_(b.en) - 11);
 async function findExamples(w) {
   const vs = variants(w.word), per = vs.length > 1 ? 3 : 6;
   const lists = await Promise.all(vs.map(async v => {
-    const [ja, all, dic] = await Promise.all([tatoeba(v, true, 10).catch(() => []), tatoeba(v, false, 10).catch(() => []), dictionary(v)]);
+    const [ja, all, dic] = await Promise.all([tatoeba(v, true, 30).catch(() => []), tatoeba(v, false, 30).catch(() => []), dictionary(v)]);
     const seen = new Set(), out = [];
     // 和訳つき → 英語のみ → 辞書 の順で、短めの文を優先
-    for (const s of [...ja.sort((a, b) => a.en.length - b.en.length), ...all, ...dic]) {
-      const k = s.en.toLowerCase(); if (seen.has(k) || s.en.length > 160) continue; seen.add(k); out.push(s);
+    for (const s of [...ja.sort(byLen), ...all.sort(byLen), ...dic]) {
+      const k = s.en.toLowerCase(); if (seen.has(k) || s.en.length > 160 || NG.test(s.en)) continue; seen.add(k); out.push(s);
       if (out.length >= per) break;
     }
     return out;
